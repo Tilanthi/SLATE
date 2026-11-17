@@ -287,3 +287,6 @@ sqlite3 slate_core/slate_realistic_discoveries.db "SELECT COUNT(*) FROM perpetua
 
 *For detailed information on any topic, see the modular documentation files listed above*
 *Last Updated: 2026-08-21 — standalone-package audit complete (paths centralized via `slate_core/config/paths.py`, data cache moved into the package, dead modules pruned; 363 tests green). Full history + the DEX/AMM/evolution engineering detail in [CLAUDE_CHANGELOG.md](CLAUDE_CHANGELOG.md).*
+
+## Session Rotation (opt-in)
+Config: `.claude/session-rotation.yaml` (`enabled: false` by default — the Stop hook is a no-op until you run `bin/claude-rotate enable`). When enabled, a session near `trigger_tokens` (default 150k) is asked at a turn boundary to write a structured handover under `.claude/session-rotation/`; a fresh session launched by `bin/claude-rotate` (forward your usual `--model … --permission-mode …` verbatim) loads it with no conversation replay. Commands, lifecycle, recovery: `docs/session-rotation.md`.

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/slate_core/session_rotation/hook_stop.py\"",
+            "timeout": 15000
+          }
+        ]
+      }
+    ]
+  }
+}

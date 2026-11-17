@@ -1,0 +1,181 @@
+#!/bin/bash
+# claude-rotate — foreground supervisor for Claude Code session rotation.
+#
+# Owns the terminal and launches successive FRESH claude processes, forwarding
+# your arguments VERBATIM to every launch (restarts included). Example:
+#
+#     bin/claude-rotate --model glm-5.3-flash --permission-mode acceptEdits
+#     bin/claude-rotate --model glm-5.3 --permission-mode acceptEdits
+#
+# Subcommands (everything else is forwarded to claude):
+#     status enable disable dry-run request-handover recover validate-handover
+#
+# Rotation machinery is opt-in: the Stop hook is a no-op unless enabled via
+# `bin/claude-rotate enable`. Never resumes old conversation (no --resume /
+# --continue). See docs/session-rotation.md.
+set -u
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+ROOT="${CLAUDE_ROTATE_PROJECT_ROOT:-$REPO_ROOT}"
+CLAUDE_BIN="${CLAUDE_ROTATE_BIN:-claude}"
+WATCH_INTERVAL="${CLAUDE_ROTATE_WATCH_INTERVAL:-2}"
+CLI="python3 -m session_rotation.cli"
+# The CLI resolves against this supervisor's own repo (astra_core/ on the
+# path), whatever ROOT is; the top-level package route avoids the heavy
+# astra_core package __init__ in the 2 s watcher hot path.
+export PYTHONPATH="$REPO_ROOT/slate_core${PYTHONPATH:+:$PYTHONPATH}"
+
+sup() { $CLI --project-root "$ROOT" "$@"; }
+phase() {
+    sup _sup-phase 2>/dev/null | python3 -c 'import json,sys
+try:
+    print(json.load(sys.stdin)["phase"])
+except Exception:
+    print("idle")'
+}
+
+case "${1:-}" in
+    status|enable|disable|request-handover|dry-run|recover|validate-handover)
+        exec $CLI --project-root "$ROOT" "$@" ;;
+    help|-h|--help)
+        echo "usage: bin/claude-rotate [claude arguments...]    # supervised session"
+        echo "       bin/claude-rotate status|enable|disable|dry-run|request-handover|recover|validate-handover"
+        echo "example: bin/claude-rotate --model glm-5.3-flash --permission-mode acceptEdits"
+        exit 0 ;;
+esac
+
+cd "$ROOT" || { echo "claude-rotate: cannot cd to $ROOT" >&2; exit 1; }
+if ! sup status >/dev/null 2>&1; then
+    echo "claude-rotate: session-rotation CLI/config error:" >&2
+    sup status >&2 || true
+    exit 1
+fi
+export CLAUDE_ROTATE_SUPERVISOR_PID="$$"   # lock + heartbeat ownership binds here
+if ! sup _sup-lock; then
+    echo "claude-rotate: another supervisor appears to be running (lock held)." >&2
+    echo "Recover with: python3 -m slate_core.session_rotation.cli recover" >&2
+    exit 1
+fi
+
+child=0
+cleanup() {
+    if [ "$child" != 0 ]; then kill -TERM "$child" 2>/dev/null; fi
+    sup _sup-unlock
+    stty sane 2>/dev/null
+}
+# Ctrl-C belongs to claude (same behaviour as plain claude: it interrupts the
+# generation, and the TUI's own double-Ctrl-C/exit ends the session, which
+# propagates through the supervisor). A no-op INT handler keeps the supervisor
+# alive while children inherit the DEFAULT disposition — `trap '' INT` would
+# set SIG_IGN, which forks/execs inherit and would deafen claude to Ctrl-C.
+trap ':' INT
+trap 'cleanup; exit 143' TERM
+
+FORWARD=("$@")
+fails=0
+
+while true; do
+    prompt="$(sup _sup-startup-prompt)"
+    stty sane 2>/dev/null
+    start=$SECONDS
+    if [ -n "$prompt" ]; then
+        "$CLAUDE_BIN" ${FORWARD[@]+"${FORWARD[@]}"} "$prompt" &
+    else
+        "$CLAUDE_BIN" ${FORWARD[@]+"${FORWARD[@]}"} &
+    fi
+    child=$!
+    (
+        # watcher: heartbeat + end the session ONLY at a validated boundary.
+        # Measured on claude 2.1.326: a single SIGTERM starts TUI teardown but
+        # does not reliably exit — escalate TERM -> TERM -> KILL with a 5 s
+        # grace between stages. This only ever runs when phase == ready: the
+        # session is idle at the prompt and the handover is validated, so
+        # nothing in-flight is interrupted. Ignore INT so a user Ctrl-C (which
+        # reaches this whole process group) cannot kill the escalation.
+        trap '' INT
+        term_stage=0
+        stage_at=$SECONDS
+        while kill -0 "$child" 2>/dev/null; do
+            sup _sup-heartbeat
+            if [ "$(phase)" = "ready" ]; then
+                if [ "$term_stage" -eq 0 ]; then
+                    kill -TERM "$child" 2>/dev/null
+                    term_stage=1
+                    stage_at=$SECONDS
+                elif [ "$((SECONDS - stage_at))" -ge 5 ]; then
+                    if [ "$term_stage" -eq 1 ]; then
+                        kill -TERM "$child" 2>/dev/null
+                        term_stage=2
+                        stage_at=$SECONDS
+                    else
+                        kill -KILL "$child" 2>/dev/null
+                        break
+                    fi
+                fi
+            fi
+            sleep "$WATCH_INTERVAL"
+        done
+    ) &
+    watcher=$!
+    while true; do
+        wait "$child"
+        rc=$?
+        # our no-op INT trap interrupts wait (rc 130) while the child is
+        # still alive — that is a user Ctrl-C, not a session exit: keep waiting
+        if [ "$rc" -eq 130 ] && kill -0 "$child" 2>/dev/null; then
+            continue
+        fi
+        break
+    done
+    kill "$watcher" 2>/dev/null
+    wait "$watcher" 2>/dev/null
+    child=0
+
+    cur_phase="$(phase)"
+    case "$cur_phase" in
+        ready|rotating)
+            if sup _sup-can-rotate; then
+                if sup _sup-auto-resume; then
+                    sup _sup-rotated
+                    stty sane 2>/dev/null
+                    fails=0
+                    echo "[claude-rotate] rotation complete; starting fresh session (handover loaded, no history replayed)" >&2
+                    continue
+                else
+                    sup _sup-rotated
+                    sup _sup-unlock
+                    echo "[claude-rotate] handover ready but auto_resume is off." >&2
+                    echo "Relaunch with: bin/claude-rotate <your usual claude arguments>" >&2
+                    exit 0
+                fi
+            else
+                sup _sup-unlock
+                echo "[claude-rotate] rotation boundary reached but relaunch is not allowed right now:" >&2
+                sup _sup-can-rotate 2>&1 || true
+                echo "Your validated handover is preserved. Relaunch later with:" >&2
+                echo "  bin/claude-rotate <your usual claude arguments>" >&2
+                exit 0
+            fi
+            ;;
+    esac
+
+    duration=$((SECONDS - start))
+    if [ "$rc" -ne 0 ] && [ "$rc" -ne 130 ] && [ "$duration" -lt 15 ]; then
+        fails=$((fails + 1))
+        echo "[claude-rotate] claude exited rc=$rc after ${duration}s (start failure $fails/3)" >&2
+        if [ "$fails" -ge 3 ]; then
+            sup _sup-unlock
+            echo "RECOVERY: three consecutive start failures; rotation halted (no loop)." >&2
+            echo "Handover (if any): $ROOT/.claude/session-rotation/SESSION_HANDOVER.md" >&2
+            echo "Recover:   python3 -m slate_core.session_rotation.cli recover" >&2
+            echo "Relaunch:  bin/claude-rotate <your usual claude arguments>" >&2
+            exit 1
+        fi
+        sleep 1
+        continue
+    fi
+
+    sup _sup-unlock
+    exit "$rc"
+done

@@ -1,0 +1,20 @@
+# Session rotation configuration (opt-in).
+# See docs/session-rotation.md.
+# enabled: false keeps the Stop hook a complete no-op; plain `claude` behaves
+# exactly as before. claude_model / claude_permission_mode are display
+# defaults only — bin/claude-rotate forwards whatever arguments you pass.
+enabled: false
+trigger_tokens: 150000
+warning_tokens: 130000
+max_handover_tokens: 8000
+target_fresh_context_tokens: 30000
+min_turns_between_rotations: 8
+cooldown_seconds: 600
+max_rotations_per_hour: 4
+keep_handover_backups: 10
+handover_dir: .claude/session-rotation
+auto_resume: true
+launch_mode: interactive_terminal
+claude_model: glm-5.3-flash
+claude_permission_mode: acceptEdits
+require_verified_handover: true
