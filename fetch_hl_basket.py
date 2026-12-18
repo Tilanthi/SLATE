@@ -14,7 +14,8 @@ import pandas as pd
 from slate_core.dex.data.hyperliquid_client import HLClient
 from slate_core.dex.data.load_data import load_candles
 
-CACHE = "sol_data_cache"
+from slate_core.config.paths import DATA_CACHE_DIR
+CACHE = DATA_CACHE_DIR
 BASKET = ["BTC", "ETH", "SOL", "BNB", "XRP", "DOGE", "ADA", "AVAX", "LINK",
           "DOT", "LTC", "BCH", "NEAR", "APT", "ARB", "OP", "INJ", "AAVE",
           "MKR", "UNI"]

@@ -193,3 +193,11 @@ sol_data_cache/yield_pools/*.json
 /visualize_regime_switching_strategy.py
 /youtube_cli.py
 /youtube_transcript_CsOB3lCMrFc.txt
+/download_sol_perpetual_data.py
+
+# Data-fetch entry point documented in the README
+!/fetch_sol_data.py
+!/fetch_basket.py
+!/fetch_hl_basket.py
+!/fetch_yield_pools.py
+!/fetch_amm_pool_data.py

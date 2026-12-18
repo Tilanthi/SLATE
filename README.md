@@ -75,8 +75,11 @@ No market data or databases are shipped in the repository. They are created loca
 git-ignored. Fetch real data from the public exchange APIs (no keys needed) before running
 discovery or backtests:
 
+Data lands in `slate_core/data_cache/` (override with `SLATE_DATA_CACHE`). The basket and pool
+fetchers are optional and the cache can reach a few GB.
+
 ```bash
-python3 download_sol_perpetual_data.py   # SOLUSDT perpetual candles
+python3 fetch_sol_data.py                # SOLUSDT daily + hourly candles (needed for tests and default evolution)
 python3 fetch_basket.py                  # 24-coin basket, 1d / 1h and funding (Binance)
 python3 fetch_hl_basket.py               # Hyperliquid hourly
 python3 fetch_yield_pools.py             # DefiLlama pool histories

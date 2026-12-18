@@ -20,7 +20,8 @@ from typing import Dict, List
 
 import requests
 
-CACHE = "sol_data_cache"
+from slate_core.config.paths import DATA_CACHE_DIR
+CACHE = DATA_CACHE_DIR
 POOLS_INDEX = f"{CACHE}/amm_pools_index.json"
 
 

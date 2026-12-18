@@ -7,8 +7,9 @@ pools (apyReward high, TVL large, reputable project). Fetches per-pool daily his
 import json, os, time
 import requests, pandas as pd
 
-INDEX = "sol_data_cache/amm_pools_index.json"
-CACHE = "sol_data_cache/yield_pools"
+from slate_core.config.paths import DATA_CACHE_DIR
+INDEX = f"{DATA_CACHE_DIR}/amm_pools_index.json"
+CACHE = f"{DATA_CACHE_DIR}/yield_pools"
 os.makedirs(CACHE, exist_ok=True)
 REPUTABLE = {"uniswap-v3", "uniswap", "curve", "curve-dex", "balancer", "pancakeswap",
              "sushiswap", "compound-v3", "compound", "aave-v3", "aave", "convex-finance",

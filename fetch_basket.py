@@ -11,7 +11,8 @@ FR = "https://fapi.binance.com/fapi/v1/fundingRate"
 BASKET = ["BTC", "ETH", "SOL", "BNB", "XRP", "ADA", "DOGE", "AVAX", "LINK", "DOT",
           "LTC", "BCH", "ATOM", "UNI", "NEAR", "APT", "ARB", "OP", "INJ", "FIL",
           "AAVE", "MKR", "SUI", "TIA"]
-CACHE = "sol_data_cache"
+from slate_core.config.paths import DATA_CACHE_DIR
+CACHE = DATA_CACHE_DIR
 
 
 def _get(url, params, attempts=6):
