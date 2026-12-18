@@ -13,7 +13,7 @@ Built on principles from successful crypto trading firms:
 - Robust validation and backtesting
 
 Usage:
-    python3 -m slate_core.server_clean
+    python3 -m slate_core.server
 
 The server will:
 1. Start on port 8788

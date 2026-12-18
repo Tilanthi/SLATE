@@ -33,11 +33,10 @@ curl -X POST "http://127.0.0.1:8788/api/closed-loop/discovery/start" | jq '.summ
 
 ## 🚨 Critical Bugs (all FIXED) & launchd Ops
 
-All historical bugs below are **fixed and in code**; full write-ups live in their
-linked docs and in [CLAUDE_CHANGELOG.md](CLAUDE_CHANGELOG.md).
+All historical bugs below are **fixed and in code**; see [CLAUDE_CHANGELOG.md](CLAUDE_CHANGELOG.md).
 
-- **Zero-Trade / type-mismatch (2026-07-09)** — signal generation fixed. Details: `CLAUDE_CRITICAL_BUG_FIX.md`.
-- **Funding-arbitrage string-vs-numeric (2026-07-10)** — fixed. Details: `CLAUDE_FUNDING_ARBITRAGE_FIX.md`.
+- **Zero-Trade / type-mismatch (2026-07-09)** — signal generation fixed.
+- **Funding-arbitrage string-vs-numeric (2026-07-10)** — fixed.
 - **Discovery-pipeline data-structure drift (2026-07-11)** — integration handles direct+wrapped and object+dict; DB saves read-back verified.
 
 ### launchd ops — how to actually stop/restart the server

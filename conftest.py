@@ -11,16 +11,6 @@ from slate_core.config.paths import DATA_CACHE_DIR
 
 REAL_DATA = Path(f"{DATA_CACHE_DIR}/SOLUSDT_perpetual_1h_6m.csv")  # JSON array, .csv ext
 
-# Script-style files with no test functions that run a demo at import time
-# (some need columns only present in older caches). Never collected.
-collect_ignore = [
-    "test_backtest_directly.py",
-    "test_discovery_debug.py",
-    "test_discovery_with_real_data.py",
-    "test_long_short_trading.py",
-]
-
-
 @pytest.fixture(scope="session")
 def sol_slice() -> pd.DataFrame:
     """A 120-row slice of REAL SOL perpetual data for fast tests.
