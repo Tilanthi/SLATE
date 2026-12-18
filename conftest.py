@@ -11,10 +11,9 @@ from slate_core.config.paths import DATA_CACHE_DIR
 
 REAL_DATA = Path(f"{DATA_CACHE_DIR}/SOLUSDT_perpetual_1h_6m.csv")  # JSON array, .csv ext
 
-# Legacy script-style tests read the cached SOL data at import time. The data
-# cache is not in the repository (run download_sol_perpetual_data.py first), so
-# skip these files at collection when it is absent.
-collect_ignore = [] if REAL_DATA.exists() else [
+# Script-style files with no test functions that run a demo at import time
+# (some need columns only present in older caches). Never collected.
+collect_ignore = [
     "test_backtest_directly.py",
     "test_discovery_debug.py",
     "test_discovery_with_real_data.py",
