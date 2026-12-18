@@ -249,7 +249,7 @@ discovery_check_interval = 120  # seconds between discovery cycles
 
 ### **Start SLATE with Auto-Restart:**
 ```bash
-cd /Users/gjw255/astrodata/SWARM/SLATE
+cd <path-to-SLATE>
 python3 start_slate.py
 ```
 

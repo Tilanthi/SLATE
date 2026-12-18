@@ -526,7 +526,7 @@ CONCLUSION: ✅ ALL TESTS PASSED - Autonomous system is ready for deployment
 ### **1. Start Using Autonomous SLATE**
 ```bash
 # Start SLATE server with autonomous capabilities
-cd /Users/gjw255/astrodata/SWARM/SLATE
+cd <path-to-SLATE>
 python -m slate_core.server
 
 # Autonomous system will start automatically

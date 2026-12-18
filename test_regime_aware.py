@@ -1,10 +1,11 @@
+import os
 #!/usr/bin/env python3
 """
 Test script to verify regime-aware discovery implementation
 """
 import asyncio
 import sys
-sys.path.append('/Users/gjw255/astrodata/SWARM/SLATE')
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 async def test_regime_aware_discovery():
     """Test the regime-aware discovery system."""

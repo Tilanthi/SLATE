@@ -2,7 +2,7 @@
 # SLATE Auto-Start Script
 # This script ensures SLATE server is running with autonomous discovery
 
-SLATE_DIR="/Users/gjw255/astrodata/SWARM/SLATE"
+SLATE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOG_FILE="/tmp/slate_startup.log"
 
 cd "$SLATE_DIR" || exit 1

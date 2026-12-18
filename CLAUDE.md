@@ -54,7 +54,7 @@ pkill -9 -f "slate_core.server"; lsof -ti:8788 | xargs kill -9 2>/dev/null
 launchctl load ~/Library/LaunchAgents/com.slate.autoserver.plist
 ```
 
-- Load `com.slate.autoserver` (uv Python 3.14 at `/Users/gjw255/.local/bin/python3`;
+- Load `com.slate.autoserver` (uv Python 3.14 at `python3`;
   its env embeds the Z.ai proxy so evolution uses the real GLM LLM). **Leave
   `com.slate.auto` UNLOADED** — it death-loops. If `/tmp/slate_server_error.log`
   shows `ModuleNotFoundError: numpy`, the plist points at the wrong Python.
@@ -166,7 +166,7 @@ sqlite3 slate_core/amm_evolution.db "SELECT COUNT(*) FROM evolution_population;"
 
 **Command Verification:**
 ```bash
-pwd  # Should show: /Users/gjw255/astrodata/SWARM/SLATE/
+pwd  # Should show: <path-to-SLATE>/
 git remote -v  # Should show: https://github.com/Tilanthi/SLATE.git
 git branch --show-current  # Should show: main
 ```

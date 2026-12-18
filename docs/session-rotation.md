@@ -101,7 +101,7 @@ status.
 ## Operator commands (macOS Terminal)
 
 ```bash
-cd /Users/gjw255/astrodata/SWARM/SLATE
+cd <path-to-SLATE>
 
 bin/claude-rotate enable                     # opt in (hooks stop being no-ops)
 bin/claude-rotate status                     # live estimate, phase, handover path

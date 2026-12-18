@@ -99,7 +99,7 @@ pytest-watch slate_core/
 ### Import Errors
 ```bash
 # Ensure you're in the SLATE root directory
-cd /Users/gjw255/astrodata/SWARM/SLATE
+cd <path-to-SLATE>
 
 # Add to path if needed
 export PYTHONPATH="${PYTHONPATH}:$(pwd)"

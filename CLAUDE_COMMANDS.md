@@ -9,7 +9,7 @@
 ### Start SLATE System
 ```bash
 # Navigate to SLATE directory
-cd /Users/gjw255/astrodata/SWARM/SLATE/
+cd <path-to-SLATE>/
 
 # Start the server
 python -m slate_core.server
@@ -179,7 +179,7 @@ df -h | grep slate_core
 ### Git Repository Status
 ```bash
 # Confirm you're in SLATE directory
-pwd  # Should show: /Users/gjw255/astrodata/SWARM/SLATE/
+pwd  # Should show: <path-to-SLATE>/
 
 # Check git remote (should be SLATE repository)
 git remote -v  # Should show: https://github.com/Tilanthi/SLATE.git
@@ -201,7 +201,7 @@ git log --oneline -5
 ### Push to GitHub (SLATE Repository)
 ```bash
 # Always confirm you're in SLATE before pushing
-pwd  # Should show: /Users/gjw255/astrodata/SWARM/SLATE/
+pwd  # Should show: <path-to-SLATE>/
 
 # Verify git remote (should be SLATE repository)
 git remote -v  # Should show: https://github.com/Tilanthi/SLATE.git
@@ -360,7 +360,7 @@ curl http://127.0.0.1:8788/api/intelligence/components | jq '.'
 ### GitHub Push
 ```bash
 # Verify directory
-pwd  # Should show: /Users/gjw255/astrodata/SWARM/SLATE/
+pwd  # Should show: <path-to-SLATE>/
 
 # Stage and commit
 git add .

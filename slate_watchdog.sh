@@ -3,7 +3,7 @@
 # Ensures SLATE discovery engine is ALWAYS running
 # Restarts automatically if server crashes
 
-SLATE_DIR="/Users/gjw255/astrodata/SWARM/SLATE"
+SLATE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOG_FILE="$SLATE_DIR/slate_watchdog.log"
 PID_FILE="$SLATE_DIR/slate_server.pid"
 SERVER_CMD="python3 -m slate_core.server"

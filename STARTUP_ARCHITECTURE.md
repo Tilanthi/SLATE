@@ -83,7 +83,7 @@ status = get_system_status()
 
 ```bash
 # Start SLATE - discovery begins automatically
-cd /Users/gjw255/astrodata/SWARM/SLATE
+cd <path-to-SLATE>
 python -m slate_core.server
 ```
 
