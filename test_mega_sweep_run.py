@@ -5,6 +5,9 @@ from slate_core.config.paths import DATA_CACHE_DIR
 
 def test_mega_sweep_and_regime_switch():
     """Run the full 5000-variant sweep + regime-switching portfolio."""
+    import os, pytest
+    if not os.path.exists(f"{DATA_CACHE_DIR}/HYPERLIQUID_SOL_1h.json"):
+        pytest.skip("needs Hyperliquid candles in the data cache (python3 fetch_hl_basket.py)")
     from slate_core.dex.data.load_data import load_candles, merge_funding
     from slate_core.dex.data.hyperliquid_client import HLClient
     from slate_core.discovery.mega_sweep import run_mega_sweep

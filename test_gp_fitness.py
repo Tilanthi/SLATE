@@ -80,6 +80,9 @@ def test_size_capped_to_max_inventory_prevents_runaway():
 
 
 def test_realistic_quote_clamp_bounds_gp_pnl_believably():
+    import os, pytest
+    if not os.path.exists(f"{DATA_CACHE_DIR}/L2_SOL.jsonl"):
+        pytest.skip("needs L2_SOL.jsonl, recorded by the DEX L2 accumulator")
     # The honesty hardening: constraining quotes to the asset's spread (~3bps on
     # HL SOL) + the adverse-selection charge must keep GP fold PnL in a believable
     # range (real MM makes single-digit %/YEAR, not hundreds of %/fold).
