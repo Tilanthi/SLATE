@@ -56,15 +56,38 @@ All previous discovery data has been purged due to synthetic data contamination.
 
 ### Prerequisites
 
-- Python 3.8+
-- Dependencies: `pip install -e ".[dev]`
+- Python 3.12 or newer (the reference system runs 3.14)
+- Dependencies: `pip install -r requirements.txt` (add `requirements-dev.txt` to run the tests)
 
 ### Installation
 
 ```bash
 git clone https://github.com/Tilanthi/SLATE.git
 cd SLATE
-pip install -e .
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env     # paper trading only; no exchange keys are needed for research
+```
+
+### Market data
+
+No market data or databases are shipped in the repository. They are created locally and are
+git-ignored. Fetch real data from the public exchange APIs (no keys needed) before running
+discovery or backtests:
+
+```bash
+python3 download_sol_perpetual_data.py   # SOLUSDT perpetual candles
+python3 fetch_basket.py                  # 24-coin basket, 1d / 1h and funding (Binance)
+python3 fetch_hl_basket.py               # Hyperliquid hourly
+python3 fetch_yield_pools.py             # DefiLlama pool histories
+```
+
+The evolution LLM calls need an Anthropic-compatible endpoint configured in the environment.
+
+### Tests
+
+```bash
+pytest
 ```
 
 ### Start the Server
